@@ -1,0 +1,30 @@
+name: Auto Bug Issue Creator
+
+on:
+  workflow_run:
+    workflows: ["QA DevOps CI Pipeline"]
+    types:
+      - completed
+
+jobs:
+  create_issue:
+    runs-on: ubuntu-latest
+    if: ${{ github.event.workflow_run.conclusion == 'failure' }}
+
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            github.rest.issues.create({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              title: "🚨 QA Test Failure Detected",
+              body: `
+Test pipeline failed.
+
+👉 Check GitHub Actions logs
+👉 Fix failing test cases
+
+Commit: ${context.sha}
+                  `
+            })
